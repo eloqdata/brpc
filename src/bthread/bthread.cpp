@@ -513,7 +513,20 @@ int bthread_fsync(int fd) {
     if (g == nullptr) {
         return -1;
     }
-    return g->RingFsync(fd);
+    return g->RingFsync(fd, false);
+#else
+    return -1;
+#endif
+}
+
+int bthread_fdatasync(int fd) {
+#ifdef IO_URING_ENABLED
+    bthread::TaskGroup *g =
+        FLAGS_use_io_uring ? bthread::tls_task_group : nullptr;
+    if (g == nullptr) {
+        return -1;
+    }
+    return g->RingFsync(fd, true);
 #else
     return -1;
 #endif

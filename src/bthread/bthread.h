@@ -344,6 +344,21 @@ extern void* bthread_getspecific(bthread_key_t key);
 
 extern int bthread_fsync(int fd);
 
+/**
+ * @brief fdatasync through the worker's io_uring: blocks only the calling
+ * bthread, like bthread_fsync().
+ *
+ * Flushes the file's data and only the metadata needed to read it back (file
+ * size, block map), not timestamps. For a file whose size does not change,
+ * such as a preallocated log segment, that avoids a filesystem journal commit.
+ *
+ * @param fd The file.
+ * @return 0 on success, a negative errno from the ring on failure, or -1 if
+ * nothing was submitted, usually because the caller is not on a worker with an
+ * io_uring. The caller should then use fdatasync().
+ */
+extern int bthread_fdatasync(int fd);
+
 __END_DECLS
 
 #endif  // BTHREAD_BTHREAD_H
