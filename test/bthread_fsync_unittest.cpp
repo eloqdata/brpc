@@ -66,9 +66,12 @@ const SyncFn kSyncFns[] = {bthread_fsync, bthread_fdatasync};
 class BthreadFsyncTest : public testing::Test {
 protected:
     void SetUp() override {
-        // Read when the workers start, so set before the first bthread.
+#ifdef IO_URING_ENABLED
+        // Only builds with io_uring have this flag. The workers read it when
+        // they start, so it is set before the first bthread.
         ASSERT_FALSE(
             GFLAGS_NS::SetCommandLineOption("use_io_uring", "true").empty());
+#endif
         char path[] = "bthread_fsync_unittest.XXXXXX";
         _file.reset(mkstemp(path));
         ASSERT_GE(_file, 0);
