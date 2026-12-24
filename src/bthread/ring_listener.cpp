@@ -425,7 +425,8 @@ int RingListener::SubmitFsync(RingFsyncData *args) {
         return -1;
     }
 
-    io_uring_prep_fsync(sqe, args->fd_, 0);
+    io_uring_prep_fsync(
+        sqe, args->fd_, args->datasync_ ? IORING_FSYNC_DATASYNC : 0);
     uint64_t data = reinterpret_cast<uint64_t>(args);
     data = data << 16;
     data |= OpCodeToInt(OpCode::Fsync);

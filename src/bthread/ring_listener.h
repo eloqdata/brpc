@@ -39,6 +39,8 @@ namespace bthread {
 
 struct RingFsyncData {
     int fd_;
+    /** fdatasync (IORING_FSYNC_DATASYNC) instead of fsync. */
+    bool datasync_{false};
     bthread::Mutex mutex_;
     bthread::ConditionVariable cv_;
     bool finish_{false};

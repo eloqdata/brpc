@@ -1550,9 +1550,10 @@ int TaskGroup::SocketWaitingNonFixedWrite(brpc::Socket *sock) {
     return sock->WaitForNonFixedWrite();
 }
 
-int TaskGroup::RingFsync(int fd) {
+int TaskGroup::RingFsync(int fd, bool datasync) {
     RingFsyncData args;
     args.fd_ = fd;
+    args.datasync_ = datasync;
 
     int res = ring_listener_->SubmitFsync(&args);
     if (res != 0) {

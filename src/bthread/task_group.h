@@ -248,7 +248,15 @@ public:
     int SocketFixedWrite(brpc::Socket *sock, uint16_t ring_buf_idx, uint32_t ring_buf_size);
     int SocketNonFixedWrite(brpc::Socket *sock);
     int SocketWaitingNonFixedWrite(brpc::Socket *sock);
-    int RingFsync(int fd);
+    /**
+     * @brief fsync or fdatasync through this worker's ring; blocks only the
+     * calling bthread.
+     * @param fd The file.
+     * @param datasync true for fdatasync.
+     * @return 0 on success, a negative errno from the ring, or -1 if the
+     * request could not be submitted.
+     */
+    int RingFsync(int fd, bool datasync);
     const char *GetRingReadBuf(uint16_t buf_id);
     void RecycleRingReadBuf(uint16_t bid, int32_t bytes);
     std::pair<char *, uint16_t> GetRingWriteBuf();
